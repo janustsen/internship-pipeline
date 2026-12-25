@@ -61,11 +61,7 @@ DOMAIN_REJECT_PATTERNS = [
     r"\bbackend\b",
     r"\bfront[- ]?end\b",
     r"\bfull[- ]?stack\b",
-    r"\bdata engineer\b",
-    r"\bmachine learning engineer\b",
     r"\bengineer(?:ing)?\b",
-    r"\bmechanical engineer(?:ing)?\b",
-    r"\belectrical engineer(?:ing)?\b",
     r"\bhardware\b",
     r"\baerospace\b",
     r"\bux\b",
@@ -146,21 +142,6 @@ _INTERNSHIP_SIGNAL_PATTERNS = [
     re.compile(r"\b" + re.escape(signal) + r"\b") for signal in INTERNSHIP_SIGNALS
 ]
 
-# Underclassman / target-cycle signals — used as a ranking boost, NOT a hard gate.
-TARGET_CYCLE_SIGNALS = [
-    "2027",
-    "sophomore",
-    "first year",
-    "first-year",
-    "second year",
-    "second-year",
-    "spring week",
-    "early insight",
-    "insight program",
-    "diversity",
-    "scholars",
-]
-
 # Years earlier than the target cycle that are unambiguously stale.
 STALE_CYCLE_MAX_YEAR = 2025
 
@@ -197,12 +178,6 @@ def _firm_alias_index() -> dict[str, dict[str, str]]:
                     index[normalized] = {"canonical": canonical, "tier": tier}
         _ALIAS_INDEX_CACHE = index
     return _ALIAS_INDEX_CACHE
-
-
-def reset_caches() -> None:
-    """Clear memoized state (call after mutating target_firms.TARGET_FIRMS in tests)."""
-    global _ALIAS_INDEX_CACHE
-    _ALIAS_INDEX_CACHE = None
 
 
 def firm_match(company: str | None) -> dict[str, str] | None:
@@ -261,12 +236,6 @@ def has_internship_signal(posting: RawPosting | dict[str, Any] | str) -> bool:
     )
 
 
-def is_target_cycle(posting: RawPosting | dict[str, Any] | str) -> bool:
-    """Soft signal for ranking (does this look like the Summer 2027 / underclassman cycle)."""
-    title = normalize_title(_title_for(posting))
-    return "2027" in title or any(signal in title for signal in TARGET_CYCLE_SIGNALS)
-
-
 def is_relevant_posting(
     posting: RawPosting | dict[str, Any] | str,
     *,
@@ -299,6 +268,4 @@ def candidate_category(posting: RawPosting | dict[str, Any]) -> str:
         return "quant"
     if any(term in text for term in ("consult", "strategy")):
         return "consulting"
-    if any(term in text for term in ("corp dev", "corporate development", "bizops", "business")):
-        return "business"
     return "business"

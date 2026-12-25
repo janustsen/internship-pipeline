@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from filters import firm_match
 from http_client import RetryingHttpClient, RetryableHttpError, TokenPruned
 from models import RawPosting
 
@@ -33,7 +32,6 @@ def fetch_greenhouse(
                 location=str(location_name or ""),
                 posted=str(job.get("updated_at") or ""),
                 source="greenhouse",
-                raw=job,
             )
         )
     return postings
@@ -66,7 +64,6 @@ def fetch_lever(
                 location=str(location or ""),
                 posted=str(job.get("createdAt") or ""),
                 source="lever",
-                raw=job,
             )
         )
     return postings
@@ -107,7 +104,6 @@ def fetch_ashby(
                 location=str(location),
                 posted=str(job.get("publishedAt") or job.get("publishedDate") or ""),
                 source="ashby",
-                raw=job,
             )
         )
     return postings
@@ -223,20 +219,6 @@ def fetch_ats_tokens(
     return postings
 
 
-def discover_tokens(candidates: list[dict[str, str]], store) -> int:
-    # Discovery is intentionally queue-only. The collector must not call these
-    # tokens until review_candidates promotes them into active_tokens.
-    pending: list[dict[str, str]] = []
-    for candidate in candidates:
-        match = firm_match(candidate.get("company", ""))
-        if match is None:
-            continue
-        queued = dict(candidate)
-        queued["company"] = match["canonical"]
-        pending.append(queued)
-    return store.add_pending_tokens(pending)
-
-
 def _smartrecruiters_jobs(payload: Any) -> list[dict[str, Any]]:
     if not isinstance(payload, dict):
         return []
@@ -272,7 +254,6 @@ def _smartrecruiters_posting(job: dict[str, Any], *, company: str) -> RawPosting
         location=location_name,
         posted=str(job.get("releasedDate") or job.get("createdOn") or ""),
         source="smartrecruiters",
-        raw=job,
     )
 
 
@@ -285,7 +266,6 @@ def _workable_posting(job: dict[str, Any], *, company: str) -> RawPosting:
         location=str(location.get("city") if isinstance(location, dict) else location or ""),
         posted=str(job.get("published") or job.get("created_at") or ""),
         source="workable",
-        raw=job,
     )
 
 

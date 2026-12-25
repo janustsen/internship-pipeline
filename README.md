@@ -71,7 +71,6 @@ enumerated by `no_feed.py`), so set the keys to watch those.
 ./venv/bin/python collector.py                       # all sources, commit+push artifact
 ./venv/bin/python collector.py --source ats --dry-run --no-push   # ATS only, no DB/push
 ./venv/bin/python verify_tokens.py                   # live coverage check of ATS tokens
-./venv/bin/python review_candidates.py               # promote/reject discovered ATS boards
 ```
 
 Flags: `--dry-run` (don't touch DB), `--no-push` (write artifact, skip git push),

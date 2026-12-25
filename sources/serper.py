@@ -19,7 +19,7 @@ _LISTING_PAGE_TITLE = re.compile(r"\d[\d,]*\+?\s+.*\bjobs\b", re.IGNORECASE)
 # heavy phrase-quoting) with HTTP 400 "Query pattern not allowed for free
 # accounts". These are plain-keyword queries the free tier accepts; the firm
 # gate downstream keeps only target-firm results. A paid Serper plan would
-# unlock `site:boards.greenhouse.io`-style ATS discovery — see review_candidates.
+# unlock `site:boards.greenhouse.io`-style ATS discovery.
 DEFAULT_QUERIES = [
     "2027 summer analyst internship finance",
     "2027 summer internship consulting strategy",
@@ -71,8 +71,6 @@ def _posting_from_serper(item: dict[str, Any]) -> RawPosting:
         location="",
         posted=str(item.get("date") or ""),
         source="serper",
-        description=str(item.get("snippet") or ""),
-        raw=item,
     )
 
 

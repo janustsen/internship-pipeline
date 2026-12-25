@@ -61,6 +61,4 @@ def _posting_from_adzuna(item: dict[str, Any]) -> RawPosting:
         location=location_text,
         posted=str(item.get("created") or ""),
         source="adzuna",
-        description=str(item.get("description") or ""),
-        raw=item,
     )

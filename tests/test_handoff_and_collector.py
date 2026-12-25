@@ -12,7 +12,6 @@ from tests.conftest import RecordingRunner
 
 
 def test_handoff_schema_and_git_commit_push(tmp_path) -> None:
-    runner = RecordingRunner(diff_returncode=1)
     artifact = tmp_path / "todays_candidates.json"
     args = _args(tmp_path, artifact=artifact, dry_run=False, no_push=False, source=["ats"])
     store = InternshipStore(tmp_path / "seen.db")

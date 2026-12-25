@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -13,8 +13,6 @@ class RawPosting:
     location: str = ""
     posted: str = ""
     category: str = "business"
-    description: str = ""
-    raw: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -54,6 +52,4 @@ def raw_posting_from_mapping(item: dict[str, Any], source: str | None = None) ->
         location=str(item.get("location") or "").strip(),
         posted=str(item.get("posted") or item.get("created_at") or item.get("date") or "").strip(),
         category=str(item.get("category") or "business").strip() or "business",
-        description=str(item.get("description") or item.get("content") or "").strip(),
-        raw=dict(item),
     )

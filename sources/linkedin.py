@@ -81,8 +81,6 @@ def fetch_linkedin(
                     location=str(item.get("location") or ""),
                     posted=str(item.get("postedAt") or item.get("listedAt") or ""),
                     source="linkedin",
-                    description=str(item.get("description") or ""),
-                    raw=item,
                 )
             )
     return postings

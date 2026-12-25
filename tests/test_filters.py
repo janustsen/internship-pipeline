@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import filters
 from filters import firm_match, is_relevant_posting
 
 
@@ -12,7 +11,6 @@ def test_allowlist_alias_gate() -> None:
 
 
 def test_generic_tier_one_internship_passes_without_finance_keyword() -> None:
-    assert not hasattr(filters, "is_finance_domain")
     assert is_relevant_posting({"title": "2027 Summer Analyst Program", "company": "JPMorgan"})
 
 

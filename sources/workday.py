@@ -102,7 +102,6 @@ def fetch_workday(
                         location=str(job.get("locationsText") or ""),
                         posted=str(job.get("postedOn") or ""),
                         source="workday",
-                        raw=job,
                     )
                 )
             if len(batch) < _PAGE_LIMIT:

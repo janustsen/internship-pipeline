@@ -221,8 +221,8 @@ _ROSTER: list[tuple[str, str, list[str], list[tuple[str, str]]]] = [
     ("World Bank", "T2", ["World Bank", "The World Bank"], []),
     ("International Monetary Fund", "T2", ["International Monetary Fund", "IMF"], []),
 
-    # ── Roster expansion 2026-07-14 — feeds discovered + live-verified via
-    #    discover_ats.py / discover_workday.py (see roster_ats_discovered.json). ──
+    # ── Roster expansion 2026-07-14 — feeds discovered + live-verified
+    #    (see roster_ats_discovered.json). ──
     # Consulting
     ("Brattle Group", "T3", ["Brattle Group", "The Brattle Group", "Brattle"], [("greenhouse", "thebrattlegroup")]),
     ("Charles River Associates", "T3", ["Charles River Associates", "CRA", "CRA International"], [("greenhouse", "charlesriverassociates")]),
@@ -269,7 +269,7 @@ _ROSTER: list[tuple[str, str, list[str], list[tuple[str, str]]]] = [
     ("Target", "T2", ["Target", "Target Corporation"], [("workday", "https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers/jobs")]),
     ("Vercel", "T2", ["Vercel"], [("greenhouse", "vercel")]),
 
-    # ── Roster expansion pass 2 (2026-07-14) — discover_ats2.py deep sweep ──
+    # ── Roster expansion pass 2 (2026-07-14) — deep sweep ──
     # Investment banking
     ("BMO Capital Markets", "T2", ["BMO Capital Markets", "BMO", "Bank of Montreal"], [("workday", "https://bmo.wd3.myworkdayjobs.com/wday/cxs/bmo/External/jobs")]),
     # Private equity

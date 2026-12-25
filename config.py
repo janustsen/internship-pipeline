@@ -44,9 +44,6 @@ class Config:
             raise ConfigError(f"missing required environment variable(s): {joined}")
         return cls(values={key: value for key, value in os.environ.items()})
 
-    def get(self, key: str, default: str = "") -> str:
-        return self.values.get(key, default)
-
     def require(self, *keys: str) -> dict[str, str]:
         missing = [key for key in keys if not self.values.get(key)]
         if missing:

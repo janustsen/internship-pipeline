@@ -14,19 +14,10 @@ from __future__ import annotations
 
 import argparse
 
+from cloud_collect import _DISPATCH as FETCHERS
 from filters import is_relevant_posting
 from http_client import RetryableHttpError, RetryingHttpClient, TokenPruned
-from sources import ats, workday
 from target_firms import all_source_tokens
-
-FETCHERS = {
-    "greenhouse": ats.fetch_greenhouse,
-    "lever": ats.fetch_lever,
-    "ashby": ats.fetch_ashby,
-    "smartrecruiters": ats.fetch_smartrecruiters,
-    "workable": ats.fetch_workable,
-    "workday": workday.fetch_workday,
-}
 
 
 def main(argv: list[str] | None = None) -> int:

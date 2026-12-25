@@ -56,6 +56,3 @@ class CoverageReport:
 
     def lines(self) -> list[str]:
         return [self._sources[key].line() for key in sorted(self._sources)]
-
-    def __iter__(self):
-        return iter(self._sources.values())
