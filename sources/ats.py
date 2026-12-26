@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 from typing import Any, Callable
+from urllib.parse import quote, urlparse
 
 from http_client import RetryingHttpClient, RetryableHttpError, TokenPruned
 from models import RawPosting
+
+MAX_PAGES = 100
 
 
 def fetch_greenhouse(
@@ -14,7 +17,7 @@ def fetch_greenhouse(
     prune_callback: Callable[[str], None] | None = None,
 ) -> list[RawPosting]:
     client = http or RetryingHttpClient()
-    url = f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs"
+    url = f"https://boards-api.greenhouse.io/v1/boards/{quote(token, safe='')}/jobs"
     response = client.get(url, params={"content": "true"}, token=token, prune_callback=prune_callback)
     payload = response.json()
     jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
@@ -45,7 +48,7 @@ def fetch_lever(
     prune_callback: Callable[[str], None] | None = None,
 ) -> list[RawPosting]:
     client = http or RetryingHttpClient()
-    url = f"https://api.lever.co/v0/postings/{token}"
+    url = f"https://api.lever.co/v0/postings/{quote(token, safe='')}"
     response = client.get(url, params={"mode": "json"}, token=token, prune_callback=prune_callback)
     payload = response.json()
     if not isinstance(payload, list):
@@ -77,7 +80,7 @@ def fetch_ashby(
     prune_callback: Callable[[str], None] | None = None,
 ) -> list[RawPosting]:
     client = http or RetryingHttpClient()
-    url = f"https://api.ashbyhq.com/posting-api/job-board/{token}"
+    url = f"https://api.ashbyhq.com/posting-api/job-board/{quote(token, safe='')}"
     # The live Ashby posting API returns jobs under "jobs" (not "jobPostings"),
     # with fields location/publishedAt/isListed. Keep "jobPostings" as a fallback
     # in case the shape varies by org.
@@ -116,12 +119,14 @@ def fetch_smartrecruiters(
     http: RetryingHttpClient | None = None,
     prune_callback: Callable[[str], None] | None = None,
     limit: int = 100,
+    max_pages: int = MAX_PAGES,
 ) -> list[RawPosting]:
     client = http or RetryingHttpClient()
     offset = 0
     postings: list[RawPosting] = []
-    while True:
-        url = f"https://api.smartrecruiters.com/v1/companies/{token}/postings"
+    encoded_token = quote(token, safe="")
+    for _ in range(max_pages):
+        url = f"https://api.smartrecruiters.com/v1/companies/{encoded_token}/postings"
         response = client.get(
             url,
             params={"status": "PUBLIC", "limit": limit, "offset": offset},
@@ -149,19 +154,28 @@ def fetch_workable(
     company: str = "",
     http: RetryingHttpClient | None = None,
     prune_callback: Callable[[str], None] | None = None,
+    max_pages: int = MAX_PAGES,
 ) -> list[RawPosting]:
     client = http or RetryingHttpClient()
-    base_url = f"https://apply.workable.com/api/v3/accounts/{token}/jobs"
+    encoded_token = quote(token, safe="")
+    base_url = f"https://apply.workable.com/api/v3/accounts/{encoded_token}/jobs"
     headers = {
         "Origin": "https://apply.workable.com",
-        "Referer": f"https://apply.workable.com/{token}/",
+        "Referer": f"https://apply.workable.com/{encoded_token}/",
     }
     body: dict[str, Any] = {"query": "", "location": [], "workplace": [], "department": []}
     next_url: str | None = base_url
     cursor: str | None = None
+    seen: set[tuple[str, str | None]] = set()
     postings: list[RawPosting] = []
 
-    while next_url:
+    for _ in range(max_pages):
+        if not next_url:
+            break
+        state = (next_url, cursor)
+        if state in seen:
+            break
+        seen.add(state)
         request_body = dict(body)
         if cursor:
             request_body["cursor"] = cursor
@@ -269,19 +283,32 @@ def _workable_posting(job: dict[str, Any], *, company: str) -> RawPosting:
     )
 
 
+def _allowed_workable_url(url: str) -> str | None:
+    parsed = urlparse(url)
+    if (
+        parsed.scheme == "https"
+        and parsed.hostname == "apply.workable.com"
+        and parsed.port in (None, 443)
+        and not parsed.username
+        and not parsed.password
+    ):
+        return url
+    return None
+
+
 def _workable_next(payload: dict[str, Any], *, base_url: str) -> tuple[str | None, str | None]:
     paging = payload.get("paging") if isinstance(payload.get("paging"), dict) else {}
     for next_value in (paging.get("next"), payload.get("next")):
         if not next_value:
             continue
         if isinstance(next_value, str):
-            if next_value.startswith("http"):
-                return next_value, None
+            if next_value.startswith(("http://", "https://")):
+                return _allowed_workable_url(next_value), None
             return base_url, next_value
         if isinstance(next_value, dict):
             url = next_value.get("url") or next_value.get("href")
-            if isinstance(url, str) and url.startswith("http"):
-                return url, None
+            if isinstance(url, str) and url.startswith(("http://", "https://")):
+                return _allowed_workable_url(url), None
             cursor = (
                 next_value.get("cursor")
                 or next_value.get("token")

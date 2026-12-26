@@ -38,9 +38,15 @@ def append_tracker(
     recorded_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     for candidate in rows:
         data = candidate.to_json()
-        sheet.append([recorded_at, *[data[field] for field in REQUIRED_CANDIDATE_FIELDS]])
+        sheet.append([recorded_at, *[_safe_cell(data[field]) for field in REQUIRED_CANDIDATE_FIELDS]])
     workbook.save(target)
     return len(rows)
+
+
+def _safe_cell(value):
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
 
 
 def _ensure_headers(sheet) -> None:
