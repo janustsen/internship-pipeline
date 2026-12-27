@@ -11,9 +11,7 @@
 > - **GitHub Actions `collect-internships`** — `disabled_manually`. Do not re-enable it.
 >   The `schedule:` trigger has also been removed from `.github/workflows/collect-internships.yml`,
 >   so re-enabling the workflow alone will not restart collection.
-> - **Cloud routine `internship-watch`** (`trig_01SRWWpNcKmjAaHJ2jTm3KUu`) — disabled in
->   claude.ai and recorded as retired in the vault's routine register
->   (`janus-brain/99-SYSTEM/routines/register.json`).
+> - **Cloud routine `internship-watch`** — disabled and recorded as retired.
 > - **LaunchAgent `com.janustsen.internship-collector`** — unloaded, and the plist has been
 >   removed from `~/Library/LaunchAgents/`. The repo's own copy at
 >   `deploy/com.janustsen.internship-collector.plist` is a reference artifact.
@@ -76,30 +74,12 @@ enumerated by `no_feed.py`), so set the keys to watch those.
 Flags: `--dry-run` (don't touch DB), `--no-push` (write artifact, skip git push),
 `--source <name>` (repeatable), `--since YYYY-MM-DD`, `--strict-env` (fail on missing keys).
 
-## Schedule (collection half)
+## Former collection schedule
 
-Path A (the keyless-feed collector that writes + pushes the bridge artifact) runs either on the
-Mac or on GitHub Actions — pick one to avoid double-collection.
-
-### GitHub Actions (laptop-free)
-
-`.github/workflows/collect-internships.yml` polls every roster firm's keyless ATS/Workday feed
-via `cloud_collect.py` and commits `todays_candidates.json` + `seen_postings.json` to `main` —
-no laptop, no keys, zero LLM tokens (Actions runners have the open egress the Claude cloud
-sandbox lacks). It runs once daily on `cron: "0 10 * * *"` (~06:00 ET, before the judge) plus a
-manual **Run workflow** button, and needs only `contents: write`. Enabling it **replaces** the
-launchd job below — disable that plist so both don't push the same artifacts.
-
-### Mac launchd (local)
-
-```bash
-cp deploy/com.janustsen.internship-collector.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.janustsen.internship-collector.plist
-launchctl kickstart -k gui/$(id -u)/com.janustsen.internship-collector   # run once now
-```
-
-Runs `bin/run.sh` daily at 06:00 local (keyless ATS/Workday via `cloud_collect.py`);
-logs to `logs/`.
+The GitHub Actions workflow and the Mac LaunchAgent were alternatives for
+running `cloud_collect.py` daily. Both are retired. The plist uses
+`/path/to/internship-pipeline` as a placeholder for the former checkout.
+Keep the workflow disabled and the LaunchAgent unloaded.
 
 ## Coverage discipline
 

@@ -47,8 +47,7 @@ turned up nothing (say how many you didn't reach, if any).
 ## 3. Judge the web-discovered postings — WebSearch only, no WebFetch
 **This routine does not have a WebFetch tool** (removed 2026-07-30 — the cloud
 sandbox's egress proxy was returning HTTP 403 on every WebFetch call since
-2026-07-13, a platform-side block with no user-side fix; see
-[[../../janus-brain/00-INBOX/2026-07-22-cloud-webfetch-403-audit]]). Every
+2026-07-13). Every
 discovery-net lead is therefore judged from **WebSearch result snippets alone** —
 title, snippet text, and URL. There is no live-fetch confirmation step, and there
 never will be again unless WebFetch comes back; do not re-add a fetch call here.

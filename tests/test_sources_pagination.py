@@ -172,6 +172,41 @@ def test_linkedin_maps_actor_output_fields() -> None:
     assert postings[0].link == "https://li/1"
 
 
+def test_workable_rejects_off_origin_next_url() -> None:
+    pages = [
+        FakeResponse({"results": [_workable_job(1)], "paging": {"next": "https://evil.example/steal"}}),
+    ]
+    http = client_for(pages)
+    postings = fetch_workable("acme", company="JPMorgan", http=http)
+    assert len(postings) == 1
+    assert len(http.session.requests) == 1
+
+
+def test_workable_rejects_http_downgrade_next_url() -> None:
+    pages = [
+        FakeResponse({"results": [_workable_job(1)], "paging": {"next": "http://apply.workable.com/api/v3/accounts/acme/jobs"}}),
+    ]
+    http = client_for(pages)
+    postings = fetch_workable("acme", company="JPMorgan", http=http)
+    assert len(postings) == 1
+    assert len(http.session.requests) == 1
+
+
+def test_workable_caps_pages_and_stops_on_repeated_cursor() -> None:
+    pages = [FakeResponse({"results": [_workable_job(i)], "paging": {"next": "same-cursor"}}) for i in range(5)]
+    http = client_for(pages)
+    postings = fetch_workable("acme", company="JPMorgan", http=http)
+    assert len(postings) == 2
+    assert len(http.session.requests) == 2
+
+
+def test_workable_encodes_token_in_url() -> None:
+    http = client_for([FakeResponse({"results": [], "paging": {}})])
+    fetch_workable("acme/../../x?y=1", company="Acme", http=http)
+    url = http.session.requests[0][1]
+    assert url == "https://apply.workable.com/api/v3/accounts/acme%2F..%2F..%2Fx%3Fy%3D1/jobs"
+
+
 def _sr_job(index: int) -> dict:
     return {
         "name": f"2027 Summer Analyst Program {index}",
